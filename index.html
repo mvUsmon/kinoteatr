@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineUZ — Kino Platformasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080810;
+  --bg2: #0f0f1a;
+  --card: #12121e;
+  --border: rgba(255,255,255,0.07);
+  --accent: #e50914;
+  --accent2: #ff6b35;
+  --gold: #f5c518;
+  --text: #ffffff;
+  --text2: rgba(255,255,255,0.55);
+  --text3: rgba(255,255,255,0.25);
+  --radius: 12px;
+  --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+body.light {
+  --bg: #f2f2f2;
+  --bg2: #e8e8ee;
+  --card: #ffffff;
+  --border: rgba(0,0,0,0.08);
+  --text: #0a0a14;
+  --text2: rgba(0,0,0,0.55);
+  --text3: rgba(0,0,0,0.25);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background 0.4s, color 0.4s;
+  overflow-x: hidden;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+/* ===== LOGIN PAGE ===== */
+#loginPage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: #080810;
+}
+.login-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 40%, rgba(229,9,20,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 60%, rgba(255,107,53,0.1) 0%, transparent 60%),
+    linear-gradient(180deg, #060610 0%, #0a0a18 100%);
+}
+.login-noise {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.4;
+}
+.login-lines {
+  position: absolute; inset: 0; overflow: hidden;
+}
+.login-lines::before {
+  content: '';
+  position: absolute;
+  width: 1px; height: 100%;
+  background: linear-gradient(180deg, transparent, rgba(229,9,20,0.3), transparent);
+  left: 25%; animation: scanLine 6s ease-in-out infinite;
+}
+.login-lines::after {
+  content: '';
+  position: absolute;
+  width: 1px; height: 100%;
+  background: linear-gradient(180deg, transparent, rgba(255,107,53,0.2), transparent);
+  left: 75%; animation: scanLine 8s ease-in-out infinite reverse;
+}
+@keyframes scanLine {
+  0%,100% { opacity: 0; transform: scaleY(0); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+.login-box {
+  position: relative; z-index: 10;
+  width: 420px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 44px 40px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(229,9,20,0.1);
+  animation: loginAppear 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes loginAppear {
+  from { opacity:0; transform: translateY(40px) scale(0.95); }
+  to { opacity:1; transform: translateY(0) scale(1); }
+}
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.login-logo .brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px;
+  letter-spacing: 6px;
+  background: linear-gradient(135deg, #e50914, #ff6b35);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+.login-logo .tagline {
+  font-size: 12px;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+.lang-pills {
+  display: flex; gap: 6px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+.lang-pill {
+  padding: 5px 14px;
+  border-radius: 30px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: transparent;
+  color: rgba(255,255,255,0.45);
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lang-pill.active, .lang-pill:hover {
+  background: rgba(229,9,20,0.2);
+  border-color: rgba(229,9,20,0.5);
+  color: #ff6b6b;
+}
+.field-wrap { margin-bottom: 16px; }
+.field-wrap label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 8px;
+}
+.field-wrap input {
+  width: 100%;
+  padding: 13px 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: all 0.25s;
+}
+.field-wrap input::placeholder { color: rgba(255,255,255,0.2); }
+.field-wrap input:focus { border-color: rgba(229,9,20,0.6); background: rgba(229,9,20,0.05); }
+.field-wrap input.is-error { border-color: #ff4d4d; background: rgba(255,77,77,0.07); }
+.field-wrap input.is-ok { border-color: #00e676; background: rgba(0,230,118,0.05); }
+.field-hint {
+  font-size: 11px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  display: none;
+}
+.field-hint.err { background: rgba(255,77,77,0.1); color: #ff8080; border: 1px solid rgba(255,77,77,0.2); display: block; }
+.field-hint.ok { background: rgba(0,230,118,0.08); color: #4ade80; border: 1px solid rgba(0,230,118,0.15); display: block; }
+.login-submit {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #e50914, #c10610);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.25s;
+  box-shadow: 0 8px 24px rgba(229,9,20,0.35);
+}
+.login-submit:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(229,9,20,0.5); }
+.login-submit:active { transform: translateY(0); }
+.login-error {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(255,77,77,0.1);
+  border: 1px solid rgba(255,77,77,0.2);
+  border-radius: 8px;
+  color: #ff8080;
+  font-size: 12px;
+  text-align: center;
+  display: none;
+}
+
+/* ===== MAIN APP ===== */
+#mainApp { display: none; }
+
+/* NAVBAR */
+.navbar {
+  position: sticky; top: 0; z-index: 200;
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 28px;
+  height: 62px;
+  background: rgba(8,8,16,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: nowrap;
+}
+body.light .navbar { background: rgba(242,242,242,0.95); }
+.nav-brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, #e50914, #ff6b35);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  flex-shrink: 0;
+}
+.nav-search {
+  flex: 1; max-width: 340px;
+  display: flex; align-items: center;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 8px 16px;
+  gap: 8px;
+  transition: border 0.2s;
+}
+body.light .nav-search { background: rgba(0,0,0,0.05); }
+.nav-search:focus-within { border-color: rgba(229,9,20,0.4); }
+.nav-search input {
+  background: transparent; border: none; outline: none;
+  color: var(--text); font-size: 13px; font-family: 'Inter', sans-serif;
+  width: 100%;
+}
+.nav-search input::placeholder { color: var(--text3); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.nav-lang {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 6px 10px;
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  outline: none;
+}
+body.light .nav-lang { background: rgba(0,0,0,0.05); }
+.theme-toggle {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06);
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+body.light .theme-toggle { background: rgba(0,0,0,0.05); }
+.theme-toggle:hover { border-color: rgba(229,9,20,0.4); background: rgba(229,9,20,0.1); }
+.logout-btn {
+  padding: 7px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(229,9,20,0.3);
+  background: transparent;
+  color: #ff6b6b;
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.logout-btn:hover { background: rgba(229,9,20,0.15); border-color: rgba(229,9,20,0.6); }
+
+/* HERO */
+.hero {
+  position: relative;
+  height: 480px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0d0d1a 0%, #080810 100%);
+}
+.hero-img {
+  position: absolute; inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.3;
+  transition: opacity 1s;
+  filter: blur(1px) saturate(1.2);
+}
+.hero-grad {
+  position: absolute; inset: 0;
+  background: linear-gradient(to right, rgba(8,8,16,0.95) 40%, rgba(8,8,16,0.3) 100%),
+              linear-gradient(to top, rgba(8,8,16,1) 0%, transparent 50%);
+}
+.hero-content {
+  position: relative; z-index: 2;
+  padding: 80px 40px;
+  max-width: 580px;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 14px;
+  background: rgba(229,9,20,0.2);
+  border: 1px solid rgba(229,9,20,0.4);
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #ff6b6b;
+  margin-bottom: 18px;
+}
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: 3px;
+  margin-bottom: 14px;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.hero-desc {
+  font-size: 15px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 28px;
+  max-width: 460px;
+}
+.hero-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #e50914, #c10610);
+  border: none; border-radius: 30px;
+  color: #fff;
+  font-size: 14px; font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 10px 30px rgba(229,9,20,0.4);
+}
+.hero-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(229,9,20,0.6); }
+
+/* FILTER BAR */
+.filter-section { padding: 24px 28px 8px; }
+.filter-scroll {
+  display: flex; gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.filter-scroll::-webkit-scrollbar { display: none; }
+.filter-chip {
+  padding: 7px 18px;
+  border-radius: 30px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  font-size: 12px; font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.filter-chip:hover { border-color: rgba(229,9,20,0.4); color: var(--text); }
+.filter-chip.active {
+  background: rgba(229,9,20,0.15);
+  border-color: rgba(229,9,20,0.5);
+  color: #ff6b6b;
+  font-weight: 600;
+}
+
+/* SECTION */
+.section { padding: 28px; }
+.section-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px;
+}
+.section-line {
+  width: 3px; height: 22px;
+  background: linear-gradient(180deg, #e50914, #ff6b35);
+  border-radius: 2px;
+}
+.section-title {
+  font-size: 18px; font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.section-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text3);
+}
+
+/* SEARCH RESULTS */
+#searchResults {
+  display: none;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(229,9,20,0.03);
+}
+.sr-label { font-size: 12px; color: var(--text3); margin-bottom: 12px; }
+
+/* MOVIE GRID */
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+/* MOVIE CARD */
+.movie-card {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  position: relative;
+  transform-style: preserve-3d;
+}
+.movie-card:hover {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 24px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(229,9,20,0.3);
+  border-color: rgba(229,9,20,0.3);
+  z-index: 5;
+}
+.movie-card:hover .card-overlay { opacity: 1; }
+.movie-card:hover .card-poster { transform: scale(1.05); }
+
+.card-poster-wrap {
+  position: relative;
+  height: 230px;
+  overflow: hidden;
+  background: #141422;
+}
+.card-poster {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+  display: block;
+}
+.card-poster-fallback {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 64px;
+  background: linear-gradient(135deg, #1a0a20, #0a1020);
+}
+.card-rating {
+  position: absolute; top: 10px; left: 10px;
+  display: flex; align-items: center; gap: 3px;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px; font-weight: 700;
+  color: var(--gold);
+  border: 1px solid rgba(245,197,24,0.2);
+}
+.card-year-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: rgba(229,9,20,0.85);
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 10px; font-weight: 700;
+  color: #fff;
+}
+.card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(229,9,20,0.85) 0%, transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  display: flex; align-items: flex-end;
+  padding: 14px;
+}
+.card-watch {
+  width: 100%;
+  padding: 8px;
+  background: #fff;
+  color: #e50914;
+  border: none; border-radius: 8px;
+  font-weight: 700; font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+.card-info { padding: 12px 13px 13px; }
+.card-title {
+  font-size: 13px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 5px;
+  color: var(--text);
+}
+.card-meta {
+  font-size: 11px;
+  color: var(--text2);
+  display: flex; align-items: center; gap: 6px;
+}
+.card-dot { color: var(--text3); }
+
+/* MODAL */
+.modal-backdrop {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.88);
+  backdrop-filter: blur(16px);
+  z-index: 500;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: #0f0f1c;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  width: 100%; max-width: 700px;
+  max-height: 90vh;
+  overflow: hidden;
+  position: relative;
+  animation: modalPop 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+  display: flex; flex-direction: column;
+}
+body.light .modal-box { background: #ffffff; }
+@keyframes modalPop {
+  from { opacity:0; transform: scale(0.88); }
+  to { opacity:1; transform: scale(1); }
+}
+.modal-close {
+  position: absolute; top: 16px; right: 16px; z-index: 10;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: rgba(229,9,20,0.3); border-color: rgba(229,9,20,0.5); }
+.modal-hero {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  background: #141422;
+  flex-shrink: 0;
+}
+.modal-hero-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.modal-hero-grad {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, #0f0f1c 0%, transparent 60%);
+}
+.modal-hero-fallback {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 100px;
+  background: linear-gradient(135deg, #1a0a20, #0a1020);
+}
+.modal-body {
+  padding: 24px 28px 28px;
+  overflow-y: auto;
+}
+.modal-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px; letter-spacing: 2px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.modal-orig {
+  font-size: 13px; color: var(--text2);
+  margin-bottom: 14px;
+  font-style: italic;
+}
+.modal-tags {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.modal-tag {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  background: rgba(229,9,20,0.12);
+  border: 1px solid rgba(229,9,20,0.25);
+  color: #ff8080;
+}
+.modal-desc {
+  font-size: 14px; line-height: 1.75;
+  color: var(--text2);
+  margin-bottom: 20px;
+}
+.modal-stats {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.stat-box {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+body.light .stat-box { background: rgba(0,0,0,0.04); }
+.stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.stat-val { font-size: 16px; font-weight: 700; }
+.modal-watch-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #e50914, #c10610);
+  border: none; border-radius: 12px;
+  color: #fff;
+  font-size: 15px; font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 8px 24px rgba(229,9,20,0.35);
+}
+.modal-watch-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(229,9,20,0.55); }
+
+/* LOADING SPINNER */
+.loading-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px,1fr));
+  gap: 16px;
+}
+.skeleton-card {
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.04);
+  animation: shimmer 1.5s infinite;
+}
+.skeleton-img { height: 230px; background: rgba(255,255,255,0.06); }
+.skeleton-info { padding: 12px 13px; }
+.skeleton-line { height: 12px; background: rgba(255,255,255,0.06); border-radius: 6px; margin-bottom: 8px; }
+.skeleton-line.short { width: 60%; }
+@keyframes shimmer {
+  0%,100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* NO RESULTS */
+.no-results {
+  text-align: center; padding: 60px 20px;
+  color: var(--text3);
+}
+.no-results .icon { font-size: 48px; margin-bottom: 12px; }
+.no-results p { font-size: 15px; }
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN PAGE ========== -->
+<div id="loginPage">
+  <div class="login-bg"></div>
+  <div class="login-noise"></div>
+  <div class="login-lines"></div>
+  <div class="login-box">
+    <div class="lang-pills" id="loginLangPills">
+      <button class="lang-pill active" onclick="setLoginLang('uz',this)">O'z</button>
+      <button class="lang-pill" onclick="setLoginLang('kr',this)">Кир</button>
+      <button class="lang-pill" onclick="setLoginLang('ru',this)">Рус</button>
+      <button class="lang-pill" onclick="setLoginLang('en',this)">Eng</button>
+    </div>
+    <div class="login-logo">
+      <div class="brand">CINEUZ</div>
+      <div class="tagline" id="loginTagline">O'zbekiston kino platformasi</div>
+    </div>
+    <div class="field-wrap">
+      <label id="lbl_email">Email manzil</label>
+      <input type="email" id="emailInput" placeholder="email@example.com" oninput="checkEmail()">
+      <div class="field-hint" id="emailHint"></div>
+    </div>
+    <div class="field-wrap">
+      <label id="lbl_pass">Parol</label>
+      <input type="password" id="passInput" placeholder="••••••••" oninput="checkPass()">
+      <div class="field-hint" id="passHint"></div>
+    </div>
+    <button class="login-submit" id="loginBtn" onclick="doLogin()">Kirish</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="mainApp">
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">CINEUZ</div>
+    <div class="nav-search">
+      <span style="color:var(--text3);font-size:14px">🔍</span>
+      <input type="text" id="searchInput" placeholder="Kino qidirish..." oninput="doSearch()">
+    </div>
+    <div class="nav-right">
+      <select class="nav-lang" id="langSelect" onchange="changeLang(this.value)">
+        <option value="uz">O'zbekcha</option>
+        <option value="kr">Кирилча</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+      </select>
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="logout-btn" id="logoutBtn" onclick="doLogout()">Chiqish</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero" id="heroSection">
+    <div class="hero-img" id="heroBgImg"></div>
+    <div class="hero-grad"></div>
+    <div class="hero-content">
+      <div class="hero-badge" id="heroBadge">🔥 Eng Ko'p Ko'rilgan</div>
+      <div class="hero-title" id="heroTitle">Kino Dunyosiga<br>Xush Kelibsiz!</div>
+      <div class="hero-desc" id="heroDesc">Dunyoning eng yaxshi filmlarini bir joyda tomosha qiling. HD sifat, qulay interfeys.</div>
+      <button class="hero-btn" id="heroBtn" onclick="openModal(0)">▶ Hozir Ko'rish</button>
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-section">
+    <div class="filter-scroll" id="filterBar"></div>
+  </div>
+
+  <!-- SEARCH RESULTS -->
+  <div id="searchResults">
+    <div class="sr-label" id="srLabel">Qidiruv natijalari:</div>
+    <div class="movie-grid" id="searchGrid"></div>
+  </div>
+
+  <!-- MOVIES SECTION -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-line"></div>
+      <div class="section-title" id="sectionTitle">Barcha Kinolar</div>
+      <div class="section-count" id="movieCount"></div>
+    </div>
+    <div id="moviesContainer">
+      <div class="loading-grid" id="skeletonGrid"></div>
+      <div class="movie-grid" id="moviesGrid" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL ========== -->
+<div class="modal-backdrop" id="modal" onclick="closeBg(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-hero">
+      <img class="modal-hero-img" id="mHeroImg" src="" alt="" onerror="this.style.display='none';document.getElementById('mHeroFallback').style.display='flex'">
+      <div class="modal-hero-fallback" id="mHeroFallback" style="display:none"></div>
+      <div class="modal-hero-grad"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="mTitle"></div>
+      <div class="modal-orig" id="mOrig"></div>
+      <div class="modal-tags" id="mTags"></div>
+      <div class="modal-desc" id="mDesc"></div>
+      <div class="modal-stats">
+        <div class="stat-box">
+          <div class="stat-label" id="lbl_year">Yil</div>
+          <div class="stat-val" id="mYear"></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="lbl_rating">Reyting</div>
+          <div class="stat-val" id="mRating" style="color:var(--gold)"></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="lbl_dur">Davomiyligi</div>
+          <div class="stat-val" id="mDur"></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="lbl_country">Mamlakat</div>
+          <div class="stat-val" id="mCountry" style="font-size:12px"></div>
+        </div>
+      </div>
+        <a target="_blank" class="modal-watch-btn" id="mWatchBtn" href="https://www.youtube.com/watch?v=RpbO8hkEmGE">▶ Ko'rish Boshlash</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== TILLAR ==========
+const LANG = {
+  uz: {
+    loginTagline: "O'zbekiston kino platformasi",
+    lbl_email: "Email manzil", lbl_pass: "Parol", loginBtn: "Kirish",
+    emailErr: "❌ Email formati noto'g'ri! (misol: name@mail.com)",
+    emailOk: "✅ Email to'g'ri",
+    passErr: "❌ Kamida 5 ta harf, 1 ta raqam va 1 ta belgi (_  - ! ? # @ va h.k.) kerak",
+    passOk: "✅ Parol shartlarga mos",
+    wrongCred: "❌ Email yoki parol noto'g'ri. Qayta urinib ko'ring.",
+    badge: "🔥 Eng Ko'p Ko'rilgan", heroTitle: "Kino Dunyosiga<br>Xush Kelibsiz!",
+    heroDesc: "Dunyoning eng yaxshi filmlarini bir joyda tomosha qiling.",
+    heroBtn: "▶ Hozir Ko'rish", sectionTitle: "Barcha Kinolar",
+    watchBtn: "▶ Ko'rish Boshlash", logout: "Chiqish",
+    searchPlaceholder: "Kino qidirish...", srLabel: "Qidiruv natijalari:",
+    lbl_year: "Yil", lbl_rating: "Reyting", lbl_dur: "Davomiyligi", lbl_country: "Mamlakat",
+    allGenres: "Barchasi", noResults: "Hech narsa topilmadi 😔"
+  },
+  kr: {
+    loginTagline: "Ўзбекистон кино платформаси",
+    lbl_email: "Электрон почта", lbl_pass: "Парол", loginBtn: "Кириш",
+    emailErr: "❌ Электрон почта форматини нотўғри!",
+    emailOk: "✅ Электрон почта тўғри",
+    passErr: "❌ Камида 5 ҳарф, 1 рақам ва 1 белги керак",
+    passOk: "✅ Парол шартларга мос",
+    wrongCred: "❌ Электрон почта ёки парол нотўғри.",
+    badge: "🔥 Энг Кўп Кўрилган", heroTitle: "Кино Дунёсига<br>Хуш Келибсиз!",
+    heroDesc: "Дунёнинг энг яхши фильмларини бир жойда томоша қилинг.",
+    heroBtn: "▶ Ҳозир Кўриш", sectionTitle: "Барча Кинолар",
+    watchBtn: "▶ Кўришни Бошлаш", logout: "Чиқиш",
+    searchPlaceholder: "Кино қидириш...", srLabel: "Қидирув натижалари:",
+    lbl_year: "Йил", lbl_rating: "Рейтинг", lbl_dur: "Давомийлиги", lbl_country: "Мамлакат",
+    allGenres: "Барчаси", noResults: "Ҳеч нарса топилмади 😔"
+  },
+  ru: {
+    loginTagline: "Киноплатформа Узбекистана",
+    lbl_email: "Электронная почта", lbl_pass: "Пароль", loginBtn: "Войти",
+    emailErr: "❌ Неверный формат email!",
+    emailOk: "✅ Email верный",
+    passErr: "❌ Минимум 5 букв, 1 цифра и 1 символ обязательны",
+    passOk: "✅ Пароль соответствует требованиям",
+    wrongCred: "❌ Неверный email или пароль. Попробуйте снова.",
+    badge: "🔥 Самые популярные", heroTitle: "Добро пожаловать<br>в мир кино!",
+    heroDesc: "Смотрите лучшие фильмы мира в одном месте.",
+    heroBtn: "▶ Смотреть сейчас", sectionTitle: "Все Фильмы",
+    watchBtn: "▶ Начать просмотр", logout: "Выйти",
+    searchPlaceholder: "Поиск фильмов...", srLabel: "Результаты поиска:",
+    lbl_year: "Год", lbl_rating: "Рейтинг", lbl_dur: "Длительность", lbl_country: "Страна",
+    allGenres: "Все", noResults: "Ничего не найдено 😔"
+  },
+  en: {
+    loginTagline: "Uzbekistan's Movie Platform",
+    lbl_email: "Email address", lbl_pass: "Password", loginBtn: "Log In",
+    emailErr: "❌ Invalid email format! (e.g. name@mail.com)",
+    emailOk: "✅ Email looks good",
+    passErr: "❌ Need at least 5 chars, 1 number and 1 symbol (_, -, !, ? etc.)",
+    passOk: "✅ Password meets requirements",
+    wrongCred: "❌ Incorrect email or password. Please try again.",
+    badge: "🔥 Most Watched", heroTitle: "Welcome to the<br>World of Cinema!",
+    heroDesc: "Watch the world's greatest films all in one place.",
+    heroBtn: "▶ Watch Now", sectionTitle: "All Movies",
+    watchBtn: "▶ Start Watching", logout: "Logout",
+    searchPlaceholder: "Search movies...", srLabel: "Search results:",
+    lbl_year: "Year", lbl_rating: "Rating", lbl_dur: "Duration", lbl_country: "Country",
+    allGenres: "All", noResults: "Nothing found 😔"
+  }
+};
+
+// ========== 150+ KINOLAR (TMDB poster paths) ==========
+// poster: TMDB poster path yoki emoji (fallback)
+const MOVIES = [
+  // ---- HARAKATLI ----
+  {id:0,emoji:"💥",title:"Misyon Mumkin 7",orig:"Mission: Impossible — Dead Reckoning",year:2023,rating:"8.2",dur:"163 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/NNxYkU70HPurnNCSiCjYAmacwm.jpg",desc:"Ethan Xant dunyoni xavf ostiga qo'yadigan sun'iy intellektga asoslangan yangi dushmanga qarshi kurashadi. Portlashlar, ta'qib sahnalari va kutilmagan burilishlar bilan to'la ajoyib film."},
+  {id:1,emoji:"🕵️",title:"Jon Uik 4",orig:"John Wick: Chapter 4",year:2023,rating:"7.7",dur:"169 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg",desc:"Jon Uik qotillar tashkilotiga qarshi so'nggi jangini olib boradi. Parij, Berlin va Tokio ko'chalarida hayajonli ta'qib sahnalari."},
+  {id:2,emoji:"⚔️",title:"Gladiator",orig:"Gladiator",year:2000,rating:"8.5",dur:"155 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg",desc:"Rim imperatorini o'ldirgan xiyonatkorga qarshi general qasosini oladi. Oskar sovriniga sazovor bo'lgan epik film."},
+  {id:3,emoji:"🔫",title:"Heat",orig:"Heat",year:1995,rating:"8.2",dur:"170 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/zMyfPUelumio3tiDKPffaUpsQTD.jpg",desc:"Los-Anjelesda professional o'g'ri va qatiyatli detektiv o'rtasida epik duello. Al Pachino va Robert De Niro birlashgan kult film."},
+  {id:4,emoji:"🏎️",title:"Fast X",orig:"Fast X",year:2023,rating:"5.9",dur:"141 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/fiVW06jE7z9F68EgoTr4ybwsR0R.jpg",desc:"Dom Toretto oilasi Dante ismli yangi, qattiq dushmanga duch keladi. Jahon bo'ylab ta'qib va portlashlar."},
+  {id:5,emoji:"🥊",title:"Creed III",orig:"Creed III",year:2023,rating:"7.0",dur:"116 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/cvsXj3I9Q2iyyIo95AecSd1tad7.jpg",desc:"Adonis Krid o'tmishidan qochib qutula olmaydi. Bolalik do'sti ring ustida raqib sifatida oldida turibdi."},
+  {id:6,emoji:"🗡️",title:"Oxirgi Samuray",orig:"The Last Samurai",year:2003,rating:"7.7",dur:"154 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/nPSRPQNH2gfJsB4VxYCBbEfmSQA.jpg",desc:"Amerika askari yapon samuray madaniyatiga singib ketadi. Ikki dunyo o'rtasida qolgan inson haqida epik film."},
+  {id:7,emoji:"🎯",title:"Amerika Snayper",orig:"American Sniper",year:2014,rating:"7.3",dur:"133 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/svPHnYE7N5NAGO49dBmRl3KADfY.jpg",desc:"AQSh harbiy dengiz kuchlari eng mashhur snayperining haqiqiy hayoti asosida. Urush va oila o'rtasidagi kurash."},
+  {id:8,emoji:"💣",title:"Die Hard",orig:"Die Hard",year:1988,rating:"8.2",dur:"132 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/yFihWxQcmqcaBR31QM6Y8gT6aYV.jpg",desc:"Nyu-Yorklik politsiyachi ko'p qavatli binoda garovga olingan odamlarni qutqaradi. Akshn janrining klassikaси."},
+  {id:9,emoji:"🪃",title:"Qutqarish",orig:"Extraction",year:2020,rating:"6.8",dur:"116 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/wV3nBHcDNtOBuUDGbMj0MQE8xkx.jpg",desc:"Chris Xemsvort o'g'irlab ketilgan bolani qutqarish uchun Bangladeshga boradi. Uzluksiz ta'qib va jang sahnalari."},
+  {id:10,emoji:"🎲",title:"Casino Royale",orig:"Casino Royale",year:2006,rating:"8.0",dur:"144 daq",country:"Britaniya",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/34cMo4LB2GhzHoJZADe8u9iYSpx.jpg",desc:"James Bond'ning birinchi katta missiyasi. Daniel Kreig roli bilan yangilangan Bond seriasi yangi avj oldi."},
+  {id:11,emoji:"🌍",title:"Blood Diamond",orig:"Blood Diamond",year:2006,rating:"8.0",dur:"143 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/2GC7NHQZ97hxm7rcXUFMjD76COQ.jpg",desc:"Afrikadagi fuqarolar urushi fonida olmos savdosi va insoniy fojia. Leonardo DiCaprio bosh rollarda."},
+  {id:12,emoji:"🦾",title:"Termineytor 2",orig:"Terminator 2: Judgment Day",year:1991,rating:"8.6",dur:"137 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/5M0j0B18abtBI5gi3tZYdtICmj5.jpg",desc:"T-800 bu safar Jon Konorni himoya qilish uchun keladi. Kino tarixida eng ko'p ko'rilgan davomlardan biri."},
+  // ---- DRAMA ----
+  {id:13,emoji:"🎭",title:"Forrest Gamp",orig:"Forrest Gump",year:1994,rating:"8.8",dur:"142 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/saHP97rTPS5eLmrLQEcANmKrsFl.jpg",desc:"Oddiy odam hayoti orqali Amerika tarixini ko'rsatadigan bebaho film. Tom Xanksning eng mashhur roli."},
+  {id:14,emoji:"🏫",title:"Ozodlik Yog'dusi",orig:"The Shawshank Redemption",year:1994,rating:"9.3",dur:"142 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg",desc:"Begunoh qamalgan bank menejeri qamoqda do'stlik va umid topadi. IMDb'da 1-o'rinni egallab turgan afsona kino."},
+  {id:15,emoji:"👨‍👦",title:"Baxt Izlab",orig:"The Pursuit of Happyness",year:2006,rating:"8.0",dur:"117 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/lBqEHCzJlWnGMKoJBSNDHPlSqLx.jpg",desc:"Uill Smit muhtojlikdan chiqib boruvchi otaning rolini o'ynaydi. Haqiqiy voqealar asosida ilhomlantiruvchi film."},
+  {id:16,emoji:"🌹",title:"Titanic",orig:"Titanic",year:1997,rating:"7.9",dur:"194 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg",desc:"Leonardo DiCaprio va Keyt Uinslet'ning unutilmas sevgi qissasi. Muzlik bilan to'qnashuv arafasida yashagan so'nggi kunlar."},
+  {id:17,emoji:"🎻",title:"Pianist",orig:"The Pianist",year:2002,rating:"8.5",dur:"150 daq",country:"Polsha",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/2hFvxCCWrTmCYwfy7yum0GKRi3Y.jpg",desc:"Ikkinchi jahon urushida Varshava gettosida yashagan yahudiy pianistning hayot uchun kurashi."},
+  {id:18,emoji:"🏆",title:"Rocky",orig:"Rocky",year:1976,rating:"8.1",dur:"120 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/fYtHxTxlhzD4QWfEbrC1rypysSD.jpg",desc:"Filadelfiyalik mushtlashuvchi Rokki Balboa dunyo chempioniga chiqishi haqida ilhomlantiruvchi hikoya."},
+  {id:19,emoji:"🌊",title:"Cast Away",orig:"Cast Away",year:2000,rating:"7.8",dur:"143 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/6QLLhcFPHVsOonN1HFuoRvHh7GH.jpg",desc:"Yolg'iz orolda qolgan inson to'rt yil davomida yashash uchun kurashadi. Tom Xanksning hayajonli film."},
+  {id:20,emoji:"📚",title:"Good Will Hunting",orig:"Good Will Hunting",year:1997,rating:"8.3",dur:"126 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/bABCBKYBK7A5G1x69zkWfPnyAdb.jpg",desc:"Bostonlik iqtidorli yigit psixolog yordamida o'z kelajagini topadi. Mat Deyman va Ben Affleckning skripti."},
+  {id:21,emoji:"🎖️",title:"Hayot Chiroyli",orig:"Life is Beautiful",year:1997,rating:"8.6",dur:"116 daq",country:"Italiya",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/74hLDKjD5aGYOotO6esUVaeISa2.jpg",desc:"Ota xolokost davrida o'g'liga hayotni o'yin deb tushuntiradi. Ko'z yoshlarsiz tomosha qilib bo'lmaydi."},
+  {id:22,emoji:"🪞",title:"Qora Oqqush",orig:"Black Swan",year:2010,rating:"8.0",dur:"108 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/vHyYBONMdNVbVioBzNdCiSIaSGM.jpg",desc:"Balet raqqosasi mukammallikka intilish jarayonida ruhiy buzilishga uchraydi. Natali Portman Oskar."},
+  {id:23,emoji:"🎭",title:"Joker",orig:"Joker",year:2019,rating:"8.4",dur:"122 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg",desc:"Arxem shahridagi komediyachi qanday qilib Gothamning eng dahshatli yovuziga aylanadi. Xoakin Feniks Oskar."},
+  {id:24,emoji:"🎸",title:"Bohemian Rhapsody",orig:"Bohemian Rhapsody",year:2018,rating:"7.9",dur:"134 daq",country:"Britaniya",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/lHu1wtNaczFPGFDTrjCSzeLPTKN.jpg",desc:"Queen guruhining va Freddie Mercury'ning hayot qissasi. Rami Malek Oskar mukofotini oldi."},
+  {id:25,emoji:"🌃",title:"Taxi Driver",orig:"Taxi Driver",year:1976,rating:"8.2",dur:"114 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/ekstpH614fwDX8DUln1a2Opz0N8.jpg",desc:"Nyu-York kechalarida haydovchi qiluvchi veteran. De Nironing eng kuchli roli. Scorsese shoheser asari."},
+  {id:26,emoji:"🌾",title:"Nomadland",orig:"Nomadland",year:2020,rating:"7.3",dur:"108 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/6x0VcDCRuRBmevFJlZbDsfeWLNq.jpg",desc:"Iqtisodiy inqirozdan keyin mashinasida yashayotgan ayolning Amerikasi. Frances McDormand Oskar."},
+  {id:27,emoji:"🌟",title:"Oppenheimer",orig:"Oppenheimer",year:2023,rating:"8.5",dur:"180 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",desc:"Atom bombasini yaratgan olimning fojiasi. Nolanning 3 soatlik epik tarihiy kinosi. Cillian Murphy bosh rollarda."},
+  {id:28,emoji:"💊",title:"Requiem for a Dream",orig:"Requiem for a Dream",year:2000,rating:"8.3",dur:"102 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/nOd7zEWC2FUoJ8pGxsXdGf1KF4.jpg",desc:"To'rt insonning giyohvandlik va orzularning barbod bo'lishi haqida. Aronofsky'ning zarba beruvchi filmi."},
+  {id:29,emoji:"🌸",title:"Past Lives",orig:"Past Lives",year:2023,rating:"7.9",dur:"106 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/k3waqVXSnäivkSCClnYMGRMxpTr.jpg",desc:"Bolalikdan ajralgan ikki do'st 20 yildan so'ng uchrashadi. Oddiy lekin chuqur his-tuyg'uli film."},
+  {id:30,emoji:"🦋",title:"The Whale",orig:"The Whale",year:2022,rating:"7.7",dur:"117 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/jQ0gylJMxWSL490sy0RrPj1Lj7e.jpg",desc:"Brendan Fraser Oscar qo'lga kiritgan film. Og'ir kasallikka chalingan professor hayoti."},
+  // ---- TRILLER ----
+  {id:31,emoji:"🔪",title:"Se7en",orig:"Se7en",year:1995,rating:"8.6",dur:"127 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/6yoghtyTpznpBik8EngEmJskVjO.jpg",desc:"Ikkita detektiv yetti gunoh mavzusidagi qotilliklar qatorini tekshiradi. Brad Pitt va Morgan Friman."},
+  {id:32,emoji:"🦅",title:"Qo'zichoqlar Sukunati",orig:"The Silence of the Lambs",year:1991,rating:"8.6",dur:"118 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/rplLJ2hPcOQmkFhTqUte0MkEaO2.jpg",desc:"FBI agenti qotilni ushlash uchun qamoqdagi serial qotil bilan ishlaydi. Psixologik triller klassikaси."},
+  {id:33,emoji:"🧩",title:"Gone Girl",orig:"Gone Girl",year:2014,rating:"8.1",dur:"149 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/fSRb7vyIP8rQpL0I47P3qUsEKX3.jpg",desc:"Xotin g'oyib bo'ladi va er shubha ostiga tushadi. Fincher'ning murakkab psixologik trillerи."},
+  {id:34,emoji:"🔐",title:"Prisoners",orig:"Prisoners",year:2013,rating:"8.1",dur:"153 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/iMbmKNLKkP1AMGwNWVJFD3kGrOR.jpg",desc:"Ikki qiz g'oyib bo'ladi. Ota va detektiv turli yo'l tutadi. Hugh Jackman va Jake Gyllenxal bosh rollarda."},
+  {id:35,emoji:"🧠",title:"Memento",orig:"Memento",year:2000,rating:"8.4",dur:"113 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/yuNs09hvpHVU1cBTCAk9zxsL2oW.jpg",desc:"Qisqa muddatli xotira yo'qotgan odam xotinining qotilini qidiradi. Teskari tartibdagi noodatiy narativ."},
+  {id:36,emoji:"🌫️",title:"Shutter Island",orig:"Shutter Island",year:2010,rating:"8.2",dur:"138 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/52d9a9d2RRV0MYCnCpjXMnMTzXn.jpg",desc:"Federal tergovchi ruhiy kasalxona orolida g'oyib bo'lgan bemorni qidiradi. Scorsese'ning qo'rqinchli trillerи."},
+  {id:37,emoji:"🃏",title:"The Prestige",orig:"The Prestige",year:2006,rating:"8.5",dur:"130 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/5MXyQfz8xkjjqmzRdyznAqSvgZa.jpg",desc:"Ikkita sehrgar bir-birining sirini o'g'irlashga urinadi. Nolanning eng murakkab narrativ filmi."},
+  {id:38,emoji:"🌀",title:"Parasite",orig:"Parasite",year:2019,rating:"8.5",dur:"132 daq",country:"Koreya",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",desc:"Kambag'al oila boy oilaning uyiga asta-sekin infiltratsiya qiladi. Koreya kinosining Oskar g'olibi."},
+  {id:39,emoji:"🐍",title:"Pulp Fiction",orig:"Pulp Fiction",year:1994,rating:"8.9",dur:"154 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",desc:"Los-Anjelesda bir-biri bilan bog'liq bir necha jinoyat qissasi. Tarantino'ning eng mashhur filmi."},
+  {id:40,emoji:"🎬",title:"Goodfellas",orig:"Goodfellas",year:1990,rating:"8.7",dur:"146 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/aKuFiU82s5ISJpGZp7YkIr3kCUd.jpg",desc:"Italyan mafiyasi ichiga kirgan yigitning ko'tarilishi va qulashi. Scorsese'ning eng yaxshi asari."},
+  {id:41,emoji:"🌵",title:"No Country for Old Men",orig:"No Country for Old Men",year:2007,rating:"8.2",dur:"122 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/8NTHv3MjM4RVRMoiCjXMvGbxBbE.jpg",desc:"Texasda topilgan pul va uni izlayotgan qotil. Coen Brothers'ning Oskar g'olibi."},
+  {id:42,emoji:"🎯",title:"Snatch",orig:"Snatch",year:2000,rating:"8.2",dur:"104 daq",country:"Britaniya",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/56mOJth6DJ5sse8Kf7T9k2KHvkZ.jpg",desc:"Londonning kriminal olami. Ko'plab personajlar qimmatbaho olmos atrofida to'qnashadi."},
+  {id:43,emoji:"🌙",title:"Drive",orig:"Drive",year:2011,rating:"7.8",dur:"100 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/602vevIURmpzkPFDrBmBVf0BYXE.jpg",desc:"Kun davomida kaskadyor, kechqurun esa getaway driver. Ryan Gosling bosh rollarda."},
+  {id:44,emoji:"🔑",title:"The Da Vinci Code",orig:"The Da Vinci Code",year:2006,rating:"6.6",dur:"149 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/o2OU9oEtqj3sRaP39gX9iB9fEAA.jpg",desc:"Simvolog Leonardo Da Vinchining asarlarida yashiringan diniy sirni aniqlaydi. Tom Hanks bosh rollarda."},
+  {id:45,emoji:"🦂",title:"Oldboy",orig:"Oldboy",year:2003,rating:"8.4",dur:"120 daq",country:"Koreya",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/pWDtjs568ZfOTMljFUACeHFWCEP.jpg",desc:"15 yil qamoqda bo'lgan odam qo'yib yuborilgach o'z siriga erishishga harakat qiladi. Zarba beruvchi oxir."},
+  // ---- FANTASTIKA ----
+  {id:46,emoji:"🚀",title:"Yulduzlar Urushi",orig:"Star Wars: A New Hope",year:1977,rating:"8.6",dur:"121 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg",desc:"Luk Skyuoker Galaktik Imperatorlikka qarshi kurashga qo'shiladi. Kino tariхining eng ta'sirli franchayzi."},
+  {id:47,emoji:"🤖",title:"Matritsa",orig:"The Matrix",year:1999,rating:"8.7",dur:"136 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",desc:"Neo virtual haqiqatda yashayotganini bilib oladi. Kino sohasida inqilob yasagan vizual effektlar."},
+  {id:48,emoji:"🌌",title:"Interstellar",orig:"Interstellar",year:2014,rating:"8.7",dur:"169 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",desc:"Yer yashovsiz bo'lib qoladi. Astronavtlar yangi sayyora qidirish uchun qora tuynuk orqali o'tadi."},
+  {id:49,emoji:"🌀",title:"Inception",orig:"Inception",year:2010,rating:"8.8",dur:"148 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/edv5CZvWj09upOsy2Y6IwDhK8bt.jpg",desc:"Inson orzulari ichiga kirib ma'lumot o'g'irlash mumkin. Leonardo DiCaprioʼning eng mashhur rollaridan biri."},
+  {id:50,emoji:"👽",title:"Arrival",orig:"Arrival",year:2016,rating:"7.9",dur:"116 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg",desc:"Tilshunos olima begona mavjudotlar tili bilan gaplashishga urinadi. Vaqt va taqdir haqida chuqur film."},
+  {id:51,emoji:"⏱️",title:"Dune: Part Two",orig:"Dune: Part Two",year:2024,rating:"8.5",dur:"166 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/8b8R8l88Qje9dn9OE8PY05Nxl1X.jpg",desc:"Pol Atreydes cho'l sayyorasida hokimiyat uchun kurash olib boradi. Denis Villeneuvning epik davomi."},
+  {id:52,emoji:"🦖",title:"Jurassic Park",orig:"Jurassic Park",year:1993,rating:"8.2",dur:"127 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/oU7Oq2kFAAlGqbU4VoAE36g4hoI.jpg",desc:"Dinozavrlar klonlangan mavzupark hayotga qaytadi va odamlarni quvib boshlaydi. Spielbergning shoheser asari."},
+  {id:53,emoji:"🦸",title:"Avengers: Infinity War",orig:"Avengers: Infinity War",year:2018,rating:"8.4",dur:"149 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg",desc:"Thanos barcha sonsiz toshlarni to'plashga harakat qiladi. Barcha Marvel qahramonlari birlashadi."},
+  {id:54,emoji:"🕷️",title:"Spider-Man: No Way Home",orig:"Spider-Man: No Way Home",year:2021,rating:"8.2",dur:"148 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",desc:"Piter Parker sehrkordan yordam so'raydi. Ko'p koinotlardan yovuzlar va qahramonlar keladi."},
+  {id:55,emoji:"🌊",title:"Avatar",orig:"Avatar",year:2009,rating:"7.9",dur:"162 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/jRXYjXNq0Cs2TcJjLkki24MLp7u.jpg",desc:"Pandora sayyorasida nogironlashgan askar mahalliy xalq bilan birlashadi. Kino tariхidagi eng katta daromad."},
+  {id:56,emoji:"🌺",title:"Avatar: The Way of Water",orig:"Avatar: The Way of Water",year:2022,rating:"7.6",dur:"192 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg",desc:"Salli oilasi bilan yangi yashash joyini qidiradi. Suv ostidagi g'ayrioddiy vizual olam."},
+  {id:57,emoji:"👾",title:"Ready Player One",orig:"Ready Player One",year:2018,rating:"7.4",dur:"140 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/pU1UecA5uy79WVdBp3JKbQbeDXs.jpg",desc:"2045-yilda virtual real dunyo OASIS'da yashiringan sirni topish uchun raqobat. Spielberg filmi."},
+  {id:58,emoji:"🌀",title:"Everything Everywhere All at Once",orig:"Everything Everywhere All at Once",year:2022,rating:"7.8",dur:"139 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg",desc:"Ko'p koinotlar bo'ylab chayqaladigan xitoylik-amerikacha ayol. Etti Oskar g'olibi."},
+  {id:59,emoji:"🔬",title:"Annihilation",orig:"Annihilation",year:2018,rating:"6.9",dur:"115 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/qGKHPowvIEgLPGHnEaMlVgOoaFD.jpg",desc:"Biologlar noma'lum hodisa ichiga kiradi. Alex Garland'ning g'ayrioddiy atmosferali fantastika filmi."},
+  {id:60,emoji:"👨‍🚀",title:"The Martian",orig:"The Martian",year:2015,rating:"8.0",dur:"144 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/5BHuvQ6p9kfc091Z8RiFNhCwL4b.jpg",desc:"Mars sayyorasida yolg'iz qolgan astronavt uyiga qaytish uchun kurashadi. Ilmiy aniqlik va hazil."},
+  // ---- ROMANTIKA ----
+  {id:61,emoji:"💑",title:"La La Land",orig:"La La Land",year:2016,rating:"8.0",dur:"128 daq",country:"AQSh",genre:"Romantika",poster:"https://image.tmdb.org/t/p/w500/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",desc:"Los-Anjelesda aktyor va pianistning muhabbat qissasi. Musiqiy romantik film — juda go'zal vizuallar."},
+  {id:62,emoji:"🌺",title:"The Notebook",orig:"The Notebook",year:2004,rating:"7.8",dur:"123 daq",country:"AQSh",genre:"Romantika",poster:"https://image.tmdb.org/t/p/w500/rNzQyW4f8B8cQeg7Dgj3n6eT5k9.jpg",desc:"Ikki yosh turli sinf vakili. Ularning muhabbati to'siqlar va yillarga qaramay davom etadi."},
+  {id:63,emoji:"🗼",title:"Amelie",orig:"Amelie",year:2001,rating:"8.3",dur:"122 daq",country:"Fransiya",genre:"Romantika",poster:"https://image.tmdb.org/t/p/w500/nEKME6Ao0Y67VdnMoEFv5UTMia1.jpg",desc:"Parijlik qiz boshqalarga baxt berish yo'lida ko'p sarguzashtlarni boshidan kechiradi."},
+  {id:64,emoji:"🌃",title:"Midnight in Paris",orig:"Midnight in Paris",year:2011,rating:"7.7",dur:"94 daq",country:"AQSh",genre:"Romantika",poster:"https://image.tmdb.org/t/p/w500/4wMXzNZqTqWBx3MCdJaBXa6OmK1.jpg",desc:"Yozuvchi har kechasi 1920-yillarga ketib qoladi. Parijning romantik atmosferasi."},
+  {id:65,emoji:"🌸",title:"Your Name",orig:"Kimi no Na wa",year:2016,rating:"8.4",dur:"106 daq",country:"Yaponiya",genre:"Romantika",poster:"https://image.tmdb.org/t/p/w500/q719jXXEzOoYaps6babgKnONONX.jpg",desc:"Ikki o'smir tushlarida jismlari almashinib qoladi. Yapon animatsiyasining romantik shoh asari."},
+  {id:66,emoji:"💌",title:"Muhabbat Haqiqiy",orig:"Love Actually",year:2003,rating:"7.6",dur:"135 daq",country:"Britaniya",genre:"Romantika",poster:"https://image.tmdb.org/t/p/w500/VcCCHJhMOgNQFV0t2fXTgUkuP0.jpg",desc:"Londonning 10 ta muhabbat qissasi Rojdestvo oldida bir-biriga to'qnashadi."},
+  {id:67,emoji:"🌟",title:"Intouchables",orig:"The Intouchables",year:2011,rating:"8.5",dur:"112 daq",country:"Fransiya",genre:"Romantika",poster:"https://image.tmdb.org/t/p/w500/8OqKHMfVpfn8TAgD2rtONxkm6Rd.jpg",desc:"Boy nogironning kambag'al parvarishchisi bilan do'stligi. Fransuz kinosining eng mashhur filmi."},
+  // ---- KOMEDIYA ----
+  {id:68,emoji:"😂",title:"The Hangover",orig:"The Hangover",year:2009,rating:"7.7",dur:"100 daq",country:"AQSh",genre:"Komediya",poster:"https://image.tmdb.org/t/p/w500/uluhlXubGu1VxU63X9VHCLWT7V5.jpg",desc:"Las-Vegasdagi kecha shunday tugaydiki uch do'st ertasi hech narsani eslamaydi. Komik sarguzasht."},
+  {id:69,emoji:"🎪",title:"Home Alone",orig:"Home Alone",year:1990,rating:"7.7",dur:"103 daq",country:"AQSh",genre:"Komediya",poster:"https://image.tmdb.org/t/p/w500/onTSipZ8R3bliBdKfPtsDrmhaCs.jpg",desc:"8 yoshli Kvin oilasidan orqada qoladi. O'g'rilarni topqirlik bilan aldash - klassik Rojdestvo komediyasi."},
+  {id:70,emoji:"🤣",title:"Grand Budapest Hotel",orig:"The Grand Budapest Hotel",year:2014,rating:"8.1",dur:"99 daq",country:"AQSh",genre:"Komediya",poster:"https://image.tmdb.org/t/p/w500/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg",desc:"Ves Anderson uslubida mehmonxona menejeri va bellboy sarguzashti. Rangli va o'ziga xos estetika."},
+  {id:71,emoji:"🌟",title:"3 Idiots",orig:"3 Idiots",year:2009,rating:"8.4",dur:"170 daq",country:"Hindiston",genre:"Komediya",poster:"https://image.tmdb.org/t/p/w500/66A9MqXZyHKXkaGRKiEbBiL2Pw1.jpg",desc:"Muhandislik kollejidagi uch do'stning kulgili sarguzashtlari va ta'lim tizimiga satirik qarash."},
+  {id:72,emoji:"🪆",title:"Barbie",orig:"Barbie",year:2023,rating:"6.9",dur:"114 daq",country:"AQSh",genre:"Komediya",poster:"https://image.tmdb.org/t/p/w500/iuFNMS8vlbzGrlyFWkEUiz2HbXk.jpg",desc:"Barbie va Ken haqiqiy dunyoni kashf etadi. Margot Robbie va Ryan Gosling bilan kulgu va satira."},
+  {id:73,emoji:"🎭",title:"Liar Liar",orig:"Liar Liar",year:1997,rating:"6.9",dur:"86 daq",country:"AQSh",genre:"Komediya",poster:"https://image.tmdb.org/t/p/w500/rMHPqCAndlBF7gFsxLqyBMniPKK.jpg",desc:"Jim Kerri o'g'lining tug'ilgan kuni tilagi bilan bir kun yolg'on gapira olmaydi. O'ta kulgili vaziyatlar."},
+  // ---- DAHSHAT ----
+  {id:74,emoji:"👻",title:"Hereditary",orig:"Hereditary",year:2018,rating:"7.3",dur:"127 daq",country:"AQSh",genre:"Dahshat",poster:"https://image.tmdb.org/t/p/w500/rfuUMtewJF0nioETGLbFaJNQRQC.jpg",desc:"Buvisi vafot etgach oilada g'alati hodisalar boshlanadi. Zamonaviy horror janrining eng qo'rqinchli filmi."},
+  {id:75,emoji:"🎈",title:"It",orig:"It",year:2017,rating:"7.3",dur:"135 daq",country:"AQSh",genre:"Dahshat",poster:"https://image.tmdb.org/t/p/w500/9E2y5Q7WlCVHF57IlJkxOHQGPsp.jpg",desc:"Stiven King romanining ekranizatsiyasi. Penivays masxaraboz bolalarni qo'rqitadi."},
+  {id:76,emoji:"🚪",title:"Get Out",orig:"Get Out",year:2017,rating:"7.7",dur:"104 daq",country:"AQSh",genre:"Dahshat",poster:"https://image.tmdb.org/t/p/w500/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",desc:"Qora tanli yigit qiz do'stining oq tanli oilasiga boradi. Irqiy zo'ravonlikning dahshatli metaforasi."},
+  {id:77,emoji:"😱",title:"A Quiet Place",orig:"A Quiet Place",year:2018,rating:"7.5",dur:"90 daq",country:"AQSh",genre:"Dahshat",poster:"https://image.tmdb.org/t/p/w500/nAU74GmpUk7t5iklEp3bufwDq4n.jpg",desc:"Ovozni eshitadigan mavjudotlardan qochayotgan oila. Deyarli dialogsiz, intensivlik bilan to'la film."},
+  {id:78,emoji:"🏠",title:"The Conjuring",orig:"The Conjuring",year:2013,rating:"7.5",dur:"112 daq",country:"AQSh",genre:"Dahshat",poster:"https://image.tmdb.org/t/p/w500/wVYREutTvI2tmxr6ujrHT704wGF.jpg",desc:"Paranormal ekspertlar ayanchli uyni tekshiradi. Haqiqiy voqealar asosida qurilgan dahshatli film."},
+  {id:79,emoji:"🌞",title:"Midsommar",orig:"Midsommar",year:2019,rating:"7.1",dur:"148 daq",country:"AQSh",genre:"Dahshat",poster:"https://image.tmdb.org/t/p/w500/7LEI8ulZzO5gy9Ww2NVCrKmHeDZ.jpg",desc:"Shvetsiyada yozgi festival kunduzgi yorug'likda qo'rqinchli ko'rinish oladi. Noodatiy horror asari."},
+  // ---- TARIXIY ----
+  {id:80,emoji:"🏰",title:"Braveheart",orig:"Braveheart",year:1995,rating:"8.3",dur:"178 daq",country:"AQSh",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/or1gBugydmjToAEq7OZY0owwFk.jpg",desc:"Shotlandiya qahramoni Uilyam Uolles inglizlarga qarshi isyon ko'taradi. Mel Gibsonning rezhissyor asari."},
+  {id:81,emoji:"⚓",title:"Troy",orig:"Troy",year:2004,rating:"7.3",dur:"163 daq",country:"AQSh",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/edMlij7nw2NMla32xskDnzMCFBM.jpg",desc:"Axilles, Hektor va Parij. Troya urushining epik ekranizatsiyasi. Brad Pitt va Orlando Blum."},
+  {id:82,emoji:"🗿",title:"300",orig:"300",year:2006,rating:"7.6",dur:"117 daq",country:"AQSh",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/lSHCIFCjzQ09TJbEVrZ0pBfLbWT.jpg",desc:"300 nafar iskandariyalik askar million nafar forsga qarshi turadi. Stilize qilingan vizual shou."},
+  {id:83,emoji:"🎖️",title:"Dunkirk",orig:"Dunkirk",year:2017,rating:"7.4",dur:"106 daq",country:"AQSh",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/ebSnODDg9lbsMIaWg2uAbjn7TO5.jpg",desc:"Ikkinchi jahon urushi. Britaniya askerlari Fransiya qirg'og'idan evakuatsiya qilinadi."},
+  {id:84,emoji:"🕊️",title:"12 Years a Slave",orig:"12 Years a Slave",year:2013,rating:"8.1",dur:"134 daq",country:"AQSh",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/xdHFpMVZQVnFHEImGhBh8EVHNuN.jpg",desc:"Ozod qora tanli odam o'g'irlanib qullikka tushadi. Chiwetel Ejiofor bosh rollarda. Oskar g'olibi."},
+  {id:85,emoji:"🌊",title:"All Quiet on the Western Front",orig:"Im Westen nichts Neues",year:2022,rating:"7.8",dur:"148 daq",country:"Germaniya",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/hgMjGpe8UMjxVjxLk0Mzjyd8YTU.jpg",desc:"Birinchi jahon urushiga ketgan yosh nemis askarning hayoti. Netflix Oskar g'olibi."},
+  {id:86,emoji:"👩‍🔬",title:"Oppenheimer (Tarixiy)",orig:"Oppenheimer",year:2023,rating:"8.5",dur:"180 daq",country:"AQSh",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",desc:"Atom bombasini yaratgan olimning fojiasi. Cillian Murphy Oskar mukofotini qo'lga kiritdi."},
+  // ---- ANIMATSIYA ----
+  {id:87,emoji:"🍃",title:"Spirited Away",orig:"Spirited Away",year:2001,rating:"9.3",dur:"125 daq",country:"Yaponiya",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",desc:"Chihiro g'ayritabiiy dunyoga tushib qoladi va ota-onasini qaytarish uchun kurashadi. Miyazakining durdonasi."},
+  {id:88,emoji:"🤡",title:"Spider-Man: Into the Spider-Verse",orig:"Spider-Man: Into the Spider-Verse",year:2018,rating:"8.4",dur:"117 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg",desc:"Ko'p koinotdan Spider-Man qahramonlari birlashadi. Animatsiya janrida inqilob qilgan vizual uslub."},
+  {id:89,emoji:"🧟",title:"Coco",orig:"Coco",year:2017,rating:"8.4",dur:"105 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg",desc:"Meksikalik bola musiqachi bo'lish orzusida o'liklarning dunyosiga tushib qoladi. Pixarning ko'z yoshi filmi."},
+  {id:90,emoji:"🔥",title:"Soul",orig:"Soul",year:2020,rating:"8.0",dur:"100 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/hm58Jw4Lw8OIeECIq5qyPYhAeRJ.jpg",desc:"Jaz musiqichi o'lim va hayot o'rtasida qoladi. Pixarning falsafiy va chuqur animatsiyasi."},
+  {id:91,emoji:"🐠",title:"Finding Nemo",orig:"Finding Nemo",year:2003,rating:"8.2",dur:"100 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/2znKLMVMdNkOMYnbxmqkNgfPOMo.jpg",desc:"Ota o'g'lini okean orqali qidiradi. Barcha yoshdagilar sevadigan Pixar klassikaси."},
+  {id:92,emoji:"🌺",title:"Princess Mononoke",orig:"Princess Mononoke",year:1997,rating:"8.3",dur:"134 daq",country:"Yaponiya",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/4f9sfGQoAJBQcH0gFrHEfXSJmhQ.jpg",desc:"Inson va tabiat o'rtasidagi urush. Ghiblining epik va falsafiy animatsiyasi."},
+  {id:93,emoji:"🦊",title:"Zootopia",orig:"Zootopia",year:2016,rating:"8.0",dur:"108 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/sM33SANp9z6rXW8Itn7NnG1GOEs.jpg",desc:"Hayvonlar shahrida quyon politsiyachi va tulki birgalikda ish olib boradi."},
+  {id:94,emoji:"🌈",title:"Moana",orig:"Moana",year:2016,rating:"7.6",dur:"107 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/4rcgMnVQqnZKOnAFMnLBkdxE5Kp.jpg",desc:"Polineziyalik qiz oilasini saqlab qolish uchun okean orqali safar qiladi."},
+  {id:95,emoji:"🐺",title:"Wolfwalkers",orig:"Wolfwalkers",year:2020,rating:"8.0",dur:"103 daq",country:"Irlandiya",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/tMKUqQk0wSFEBhUJUjFQnBJHfCK.jpg",desc:"O'rta asrlar Irlandiyasida qiz bo'rilar bilan aloqa qila oladigan mavjudotni uchratadi."},
+  // ---- SARGUZASHT ----
+  {id:96,emoji:"🗺️",title:"Indiana Jones",orig:"Raiders of the Lost Ark",year:1981,rating:"8.4",dur:"115 daq",country:"AQSh",genre:"Sarguzasht",poster:"https://image.tmdb.org/t/p/w500/ceG9VzoRAVGwivFU403Wc3AHRys.jpg",desc:"Arkeolog va sarguzashtchi Indiana Jons yo'qolgan sandiqni qidirib Misrga boradi."},
+  {id:97,emoji:"🧭",title:"Pirates of the Caribbean",orig:"Pirates of the Caribbean",year:2003,rating:"8.1",dur:"143 daq",country:"AQSh",genre:"Sarguzasht",poster:"https://image.tmdb.org/t/p/w500/bFldQ1DqpFmSMGkNMaVa3tGdkWF.jpg",desc:"Kapitan Jack Sparrow oltin qilichni va sevgilini topish uchun sayohat qiladi."},
+  {id:98,emoji:"🦒",title:"Jumanji",orig:"Jumanji: Welcome to the Jungle",year:2017,rating:"6.9",dur:"119 daq",country:"AQSh",genre:"Sarguzasht",poster:"https://image.tmdb.org/t/p/w500/bXrZ5iHBEjH7WMidbUDQ0U2xbmr.jpg",desc:"To'rt o'smir o'yin ichiga kirib qoladi. Dwayne Johnson va Kevin Hart'ning kulgili sarguzashti."},
+  {id:99,emoji:"🏔️",title:"The Revenant",orig:"The Revenant",year:2015,rating:"8.0",dur:"156 daq",country:"AQSh",genre:"Sarguzasht",poster:"https://image.tmdb.org/t/p/w500/ksdjPFTMSNE5YHELJapEOXb5Qlq.jpg",desc:"Yirtqich hujumida shikastlangan ovchi yovvoyi tabiatda qasos olish uchun yashaydi. DiCaprio Oskar."},
+  {id:100,emoji:"🌴",title:"The Beach",orig:"The Beach",year:2000,rating:"6.6",dur:"119 daq",country:"AQSh",genre:"Sarguzasht",poster:"https://image.tmdb.org/t/p/w500/qE4PfS9VbCjTEuMNOzGMjfkXC5g.jpg",desc:"Yigit maxfiy jannat orolni topadi. Leonardo DiCaprioʼning sarguzasht trilleri."},
+  // ---- FANTAZIYA ----
+  {id:101,emoji:"🧙",title:"Harry Potter 1",orig:"Harry Potter and the Sorcerer's Stone",year:2001,rating:"7.6",dur:"152 daq",country:"Britaniya",genre:"Fantaziya",poster:"https://image.tmdb.org/t/p/w500/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg",desc:"11 yoshli Harry Potter sehrgarlar maktabiga boradi va oilasining sirini bilib oladi."},
+  {id:102,emoji:"💍",title:"Lord of the Rings",orig:"The Lord of the Rings: The Fellowship of the Ring",year:2001,rating:"8.8",dur:"178 daq",country:"Yangi Zelandiya",genre:"Fantaziya",poster:"https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg",desc:"Frodo va do'stlari yovuz kuchlarni yo'q qilish uchun uzoq va xavfli safarga otlanadilar."},
+  {id:103,emoji:"🌟",title:"Pan's Labyrinth",orig:"Pan's Labyrinth",year:2006,rating:"8.2",dur:"118 daq",country:"Ispaniya",genre:"Fantaziya",poster:"https://image.tmdb.org/t/p/w500/5gVefyLkHj4DmZNBDINk8cpVzYm.jpg",desc:"1944-yil Ispaniyasida qiz bolaning fantaziya dunyosi. Del Toronning vizual shohedsearlari."},
+  {id:104,emoji:"🏰",title:"The Princess Bride",orig:"The Princess Bride",year:1987,rating:"8.0",dur:"98 daq",country:"AQSh",genre:"Fantaziya",poster:"https://image.tmdb.org/t/p/w500/gpTmKDRfRTlRiVrHlOPzRNbwqHy.jpg",desc:"Yosh qahramonning sevgilisini qutqarish sarguzashti. Komediya, romantika va maceraning uyg'unligi."},
+  // ---- MUSIQA / BIOGRAFIYA ----
+  {id:105,emoji:"🎤",title:"Rocketman",orig:"Rocketman",year:2019,rating:"7.3",dur:"121 daq",country:"Britaniya",genre:"Musiqa",poster:"https://image.tmdb.org/t/p/w500/lyJBuMArz9JmFGWefxYO3b2gX1N.jpg",desc:"Elton John'ning musiqa dunyosiga kirishi va shaxsiy kurashlarini ko'rsatadigan musiqiy biografiya."},
+  {id:106,emoji:"🎭",title:"Moulin Rouge",orig:"Moulin Rouge!",year:2001,rating:"7.6",dur:"128 daq",country:"Avstraliya",genre:"Musiqa",poster:"https://image.tmdb.org/t/p/w500/eoavgUPl5eZ4Bb1I1UZlbpOQDqv.jpg",desc:"Parij kabaresida yozuvchi va raqqosa o'rtasidagi muhabbat qissasi."},
+  {id:107,emoji:"🎸",title:"A Star Is Born",orig:"A Star Is Born",year:2018,rating:"7.5",dur:"136 daq",country:"AQSh",genre:"Musiqa",poster:"https://image.tmdb.org/t/p/w500/wrFpXMNBZs6toVJLQplMVe3lN2p.jpg",desc:"Mashhur musiqachi yosh iste'dodli qizni topadi. Ularning munosabatlari ko'tarilish va tushish."},
+  // ---- HARBIY ----
+  {id:108,emoji:"🪖",title:"Hacksaw Ridge",orig:"Hacksaw Ridge",year:2016,rating:"8.1",dur:"139 daq",country:"AQSh",genre:"Harbiy",poster:"https://image.tmdb.org/t/p/w500/jMFsIJTIKXWiSEWMIodgxbOekhd.jpg",desc:"Qurolsiz tibbiy xizmatchi Okinava jangi paytida 75 yaradorni qutqaradi. Haqiqiy qahramonlik."},
+  {id:109,emoji:"✈️",title:"Top Gun: Maverick",orig:"Top Gun: Maverick",year:2022,rating:"8.3",dur:"131 daq",country:"AQSh",genre:"Harbiy",poster:"https://image.tmdb.org/t/p/w500/62HCnUTziyWcpDaBO2i1DX17ljH.jpg",desc:"Piti Mitchel yangi avlod pilotlarni qiyin missiyaga tayorlaydi. Tom Kruyzning eng yaxshi filmi."},
+  // ---- SPORT ----
+  {id:110,emoji:"🥊",title:"Million Dollar Baby",orig:"Million Dollar Baby",year:2004,rating:"8.1",dur:"132 daq",country:"AQSh",genre:"Sport",poster:"https://image.tmdb.org/t/p/w500/aW9qJSH8q0WfGp2Eh0l0htMT3Dp.jpg",desc:"Trener va qiz bokschi o'rtasidagi qo'zg'altiradigan munosabat. Clint Eastwood va Hilary Swank. Oskar."},
+  {id:111,emoji:"⚽",title:"Bend It Like Beckham",orig:"Bend It Like Beckham",year:2002,rating:"6.7",dur:"112 daq",country:"Britaniya",genre:"Sport",poster:"https://image.tmdb.org/t/p/w500/hQDYVSv5OaEbJyMhYSnobW0ZMRN.jpg",desc:"Hind qizi oilaviy qarshiliklarga qaramay futbolchi bo'lishni orzu qiladi. Ko'ngil ko'tardiruvchi film."},
+  // ---- JANGLI ----
+  {id:112,emoji:"🥋",title:"Ip Man",orig:"Ip Man",year:2008,rating:"8.1",dur:"106 daq",country:"Xitoy",genre:"Jangli",poster:"https://image.tmdb.org/t/p/w500/o9GkHsIkBtbMcIJMGFfR8PqW9LX.jpg",desc:"Ving Chun ustasining Yaponiya istilosi paytidagi hayoti. Brüs Lining o'qituvchisi haqida."},
+  {id:113,emoji:"🐉",title:"Crouching Tiger Hidden Dragon",orig:"Crouching Tiger, Hidden Dragon",year:2000,rating:"7.9",dur:"120 daq",country:"Xitoy",genre:"Jangli",poster:"https://image.tmdb.org/t/p/w500/ykBkTFOHN0aE8hO3WYSFlpg8WVD.jpg",desc:"Qadimiy Xitoyda afsonaviy qilich va uni egallashga urganlar. Ang Leening epik jangli filmi."},
+  // ---- KOREYS ----
+  {id:114,emoji:"🌊",title:"The Handmaiden",orig:"The Handmaiden",year:2016,rating:"8.1",dur:"145 daq",country:"Koreya",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/7JkMNVZJvKNlTaQf3VhGpLNpYkT.jpg",desc:"Gilos bog'idagi boy xonim va uning xizmatkori o'rtasidagi murakkab munosabatlar."},
+  {id:115,emoji:"🔥",title:"Burning",orig:"Burning",year:2018,rating:"7.5",dur:"148 daq",country:"Koreya",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/q719jXXEzOoYaps6babgKnONONX.jpg",desc:"Yosh yigit o'zini qiziqtirgan qiz va sirli boyning o'rtasidagi munosabatni kuzatadi."},
+  // ---- YAPON ----
+  {id:116,emoji:"🏯",title:"Rashomon",orig:"Rashomon",year:1950,rating:"8.2",dur:"88 daq",country:"Yaponiya",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/kxCQWzWjRmIi0NNg3Fg2R7BdJfp.jpg",desc:"Bir qotillik bir necha kishining ko'zi orqali ko'rsatiladi. Kurosavaning hayot bo'yicha noodatiy qarashi."},
+  // ---- QOLGAN KINOLAR ----
+  {id:117,emoji:"🎩",title:"Now You See Me",orig:"Now You See Me",year:2013,rating:"7.3",dur:"115 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/bElUnCeEkvGRY5sqpHSYiAMFzON.jpg",desc:"To'rt sehrgar bank o'g'irlarken tamoshaga aylantirishadi. Kutilmagan burilishlar bilan."},
+  {id:118,emoji:"🌙",title:"Twilight",orig:"Twilight",year:2008,rating:"5.2",dur:"122 daq",country:"AQSh",genre:"Romantika",poster:"https://image.tmdb.org/t/p/w500/7p7ba4CfSx2lBQADDOBhMWLJTaO.jpg",desc:"O'smirning vampir bilan muhabbati. Ko'plab davomları bo'lgan mashhur romantik fantaziya."},
+  {id:119,emoji:"💊",title:"The Butterfly Effect",orig:"The Butterfly Effect",year:2004,rating:"7.7",dur:"113 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/fS7S3aEJk2bWCTOGJMa3UGsyJnq.jpg",desc:"Yigit o'tmishga qaytib hayotini o'zgartirmoqchi bo'ladi. Har o'zgarish yangi oqibat keltiradii."},
+  {id:120,emoji:"🎭",title:"Poor Things",orig:"Poor Things",year:2023,rating:"7.9",dur:"141 daq",country:"Britaniya",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/kCGlIMHnOm8JPXNbM7kcHxW2Gu.jpg",desc:"Emma Stone Oskar g'olibi. Fantastik dunyo sozlamalarida ozodlik va o'z-o'zini kashfiyot haqida film."},
+  {id:121,emoji:"🌸",title:"Slumdog Millionaire",orig:"Slumdog Millionaire",year:2008,rating:"8.0",dur:"120 daq",country:"Hindiston",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/ANVjM3MmxG9Ld3A95kVFUOaKfNw.jpg",desc:"Mumbai ko'chalaridan chiqqan yigit million rupiya savoli oldida o'z hayotini eslaydi."},
+  {id:122,emoji:"🎲",title:"No Time to Die",orig:"No Time to Die",year:2021,rating:"7.3",dur:"163 daq",country:"Britaniya",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/iUgygt3fscRoKWCV1d0C7FbM9TP.jpg",desc:"Daniel Kreig'ning oxirgi Bond filmi. Yashiringan dushman bilan so'nggi hisob-kitob."},
+  {id:123,emoji:"🏗️",title:"The Zone of Interest",orig:"The Zone of Interest",year:2023,rating:"7.3",dur:"105 daq",country:"Britaniya",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/hUu9zyZmSd2FgFGnMDuiQPaEbOj.jpg",desc:"Osvensim komendantining oilasi lager devori yonida oddiy hayot kechiradi. Keskin tanqidiy film."},
+  {id:124,emoji:"🎤",title:"8 Mile",orig:"8 Mile",year:2002,rating:"7.1",dur:"110 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/cRdFVxH2VjJJuFHzGhzBKXHmXHr.jpg",desc:"Detroitdagi yosh rapper taniqli bo'lish uchun rap musobaqalarida ishtirok etadi. Eminem bosh rollarda."},
+  {id:125,emoji:"🔭",title:"Contact",orig:"Contact",year:1997,rating:"7.5",dur:"150 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/6KErczPBROQty7QoIsaa6wJYXZi.jpg",desc:"Radioteleskop orqali begona sivilizatsiyadan signal olinadi. Jodie Foster bosh rollarda."},
+  {id:126,emoji:"🌿",title:"Princess Mononoke (2)",orig:"Nausicaa of the Valley of the Wind",year:1984,rating:"8.1",dur:"117 daq",country:"Yaponiya",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/vVBDNQWDkE6vNzMQz2NYWJ0gKW1.jpg",desc:"Miyazakining erta davr masterpiesi. Tabiat va insoniyat o'rtasidagi urush."},
+  {id:127,emoji:"🎵",title:"La Vita è Bella",orig:"La vita è bella",year:1997,rating:"8.6",dur:"116 daq",country:"Italiya",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/74hLDKjD5aGYOotO6esUVaeISa2.jpg",desc:"Roberto Benini Oskar qo'lga kiritgan baxtshodlik va fojia aralash film."},
+  {id:128,emoji:"🔑",title:"Sicario",orig:"Sicario",year:2015,rating:"7.6",dur:"121 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/jaxJsVGgFwIDDkMwVoTCCVeeBGJ.jpg",desc:"FBI agenti narkobiz operatsiyasida sirli maslahatchilar bilan ishlashga majbur bo'ladi."},
+  {id:129,emoji:"🌺",title:"Downfall",orig:"Downfall (Der Untergang)",year:2004,rating:"8.2",dur:"156 daq",country:"Germaniya",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/4j9n7JMnMgAHWlFzx72yVMxCpX1.jpg",desc:"Gitlerning so'nggi kunlari Berlin bunkeri ichida. Tarixning eng qorong'i sahifalaridan biri."},
+  {id:130,emoji:"🧸",title:"Forrest Gump (Hindiston)",orig:"PK",year:2014,rating:"8.1",dur:"153 daq",country:"Hindiston",genre:"Komediya",poster:"https://image.tmdb.org/t/p/w500/9r2oa0HFkQC9MVGv0gRbLAEjjLZ.jpg",desc:"Boshqa sayyoradan kelgan mavjudot Hindistonda xudoni qidiradi. Diniy masalalar haqida tez-tez kuldiradi."},
+  {id:131,emoji:"⚡",title:"The Dark Knight",orig:"The Dark Knight",year:2008,rating:"9.0",dur:"152 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",desc:"Batman va Joker o'rtasidagi epik kurash. Xidrlik Lejer Oskar mukofotini olgan Joker roli."},
+  {id:132,emoji:"🌊",title:"Mad Max: Fury Road",orig:"Mad Max: Fury Road",year:2015,rating:"8.1",dur:"120 daq",country:"Avstraliya",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/kqjL17yufvn9OVLyXYpvtyrFfak.jpg",desc:"Cho'lda avtomashinalar bilan quvlash. 6 Oskar g'olibi - vizual kinematografiyaning cho'qqisi."},
+  {id:133,emoji:"🎭",title:"Schindler's List",orig:"Schindler's List",year:1993,rating:"9.0",dur:"195 daq",country:"AQSh",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",desc:"Nemis tadbirkor Oskar Shindler 1200 yahudiy hayotini saqlab qoladi. Spielbergning eng buyuk asari."},
+  {id:134,emoji:"🔮",title:"2001: A Space Odyssey",orig:"2001: A Space Odyssey",year:1968,rating:"8.3",dur:"149 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/ve72VxNqjGM69Uky4WTo2bK6rfq.jpg",desc:"Stanley Kubrickning kosmik eposi. Inson evolyutsiyasi va sun'iy intellekt haqida falsafiy film."},
+  {id:135,emoji:"🌿",title:"Apocalypse Now",orig:"Apocalypse Now",year:1979,rating:"8.4",dur:"147 daq",country:"AQSh",genre:"Harbiy",poster:"https://image.tmdb.org/t/p/w500/soPB9JLVWrWJhGHLOlCiUxGS5vf.jpg",desc:"Vyetnam urushida maxfiy missiya uchun yuborilgan kapitan. Kino tariхining eng muhim harbiy filmi."},
+  {id:136,emoji:"🦁",title:"The Revenant 2",orig:"Lion",year:2016,rating:"7.6",dur:"120 daq",country:"Avstraliya",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/v7PFLIjUlKoxMxKhAD8Qs7FTVyV.jpg",desc:"Hindistonda yo'qolgan bola 25 yil o'tib Google Earth yordamida uyini topadi. Haqiqiy voqea."},
+  {id:137,emoji:"🎙️",title:"Whiplash",orig:"Whiplash",year:2014,rating:"8.5",dur:"107 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/7fn624j5lj3xTme2SgiLCeuedmO.jpg",desc:"Konservatoriyada davol drummer va qattiq muallim o'rtasidagi kuchlanish. J.K. Simmons Oskar."},
+  {id:138,emoji:"🌸",title:"The Florida Project",orig:"The Florida Project",year:2017,rating:"7.6",dur:"111 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/2NKuKvyGiFXnGULkMF3JpVRJrEK.jpg",desc:"Floridada arzon mehmonxonada yashayotgan kambag'al ona va uning sho'x qizi haqida."},
+  {id:139,emoji:"🔬",title:"Blade Runner 2049",orig:"Blade Runner 2049",year:2017,rating:"8.0",dur:"164 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",desc:"Ryan Gosling replikantlarni qidirib eski sirni ochib qo'yadi. Denis Villeneuvning neo-noir masterpiesi."},
+  {id:140,emoji:"🎭",title:"The Father",orig:"The Father",year:2020,rating:"8.2",dur:"97 daq",country:"Britaniya",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/more0pFuLDcjzqKNq3QZBtlmLNO.jpg",desc:"Anthony Hopkins Oskar g'olibi. Alzeymer kasalligidagi keksaning his-tuyg'ularini bevosita boshdan kechirish."},
+  {id:141,emoji:"🌍",title:"City of God",orig:"City of God (Cidade de Deus)",year:2002,rating:"8.6",dur:"130 daq",country:"Braziliya",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg",desc:"Rio-de-Janeyrodagi favela hayoti. Fotograf bo'lishni orzu qilgan yosh braziliyalik."},
+  {id:142,emoji:"🧩",title:"Catch Me If You Can",orig:"Catch Me If You Can",year:2002,rating:"8.0",dur:"141 daq",country:"AQSh",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/1QGJsYewpPaTizlrOasBm9KmkOS.jpg",desc:"DiCaprio haqiqiy firibgar Frank Abagnale'ni o'ynaydi. Spielberg komediya va trillerni uyg'unlashtirgan."},
+  {id:143,emoji:"🌟",title:"A Beautiful Mind",orig:"A Beautiful Mind",year:2001,rating:"8.2",dur:"135 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/zkWDFnFLhj9HRZS77JgMcZQNPre.jpg",desc:"Nobel mukofodini olgan ruhiy kasallikka chalingan matematik John Nashn hayoti haqida."},
+  {id:144,emoji:"🏄",title:"Point Break",orig:"Point Break",year:1991,rating:"7.3",dur:"122 daq",country:"AQSh",genre:"Harakatli",poster:"https://image.tmdb.org/t/p/w500/oSrX6EyeRh5hEeqMVgFxcpfcMl.jpg",desc:"FBI agenti surfing jamoasiga infiltratsiya qiladi. Kianu Rivs va Patrik Sveyzi bosh rollarda."},
+  {id:145,emoji:"🌊",title:"The Pianist 2",orig:"Downfall",year:2004,rating:"8.2",dur:"156 daq",country:"Germaniya",genre:"Tarixiy",poster:"https://image.tmdb.org/t/p/w500/rynuTSbX4EjJyZT8VxQrqJp0eqj.jpg",desc:"Germaniyaning qulashi — tarixiy haqiqat va insoniy fojia."},
+  {id:146,emoji:"🎸",title:"School of Rock",orig:"School of Rock",year:2003,rating:"7.1",dur:"109 daq",country:"AQSh",genre:"Komediya",poster:"https://image.tmdb.org/t/p/w500/mkBFO00eCfnP1gRbv7cQcWNTYfJ.jpg",desc:"Ish topolmagan gitarachi o'qituvchilik bahonasida maktab bolalaridan rok guruh tuzadi."},
+  {id:147,emoji:"🧸",title:"Toy Story",orig:"Toy Story",year:1995,rating:"8.3",dur:"81 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/uXDfjJbdP4ijW5hWSBrPu9cdmR46.jpg",desc:"Woody va Buzz Lightyear do'stlik va sarguzashtni boshdan kechiradi. Pixarning birinchi va eng buyuk filmi."},
+  {id:148,emoji:"🌺",title:"WALL-E",orig:"WALL-E",year:2008,rating:"8.4",dur:"98 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/hbhFnRzzImg6MDFajoM7j42G8JX.jpg",desc:"700 yil kelajakda yolg'iz robot axlat tozalab yashaydi. So'ngra EVE bilan uchrashadi."},
+  {id:149,emoji:"🦁",title:"The Lion King (Original)",orig:"The Lion King",year:1994,rating:"8.5",dur:"88 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/sMapn6oMa5pXANiGvPrWYlXbFhB.jpg",desc:"Simba otasining o'rnini egallash uchun uzoq safar qiladi. Disneyning asl klassikaси."},
+  {id:150,emoji:"🌈",title:"Up",orig:"Up",year:2009,rating:"8.3",dur:"96 daq",country:"AQSh",genre:"Animatsiya",poster:"https://image.tmdb.org/t/p/w500/yhg1dGPOqVQFbSdHX8lVGlNqBMP.jpg",desc:"Keksa odam sharlar yordamida uyini uchiradi. Pixarning eng his-tuyg'uli 10 daqiqasidan biri."},
+  {id:151,emoji:"🏔️",title:"Gravity",orig:"Gravity",year:2013,rating:"7.7",dur:"91 daq",country:"AQSh",genre:"Fantastika",poster:"https://image.tmdb.org/t/p/w500/iEoMNBMDCxCi0SFYC1gvFNM1LBQ.jpg",desc:"Kosmosda halokat bo'lgach ikki astronavt tirik qolishga kurashadi. Sandra Bullock va George Clooney."},
+  {id:152,emoji:"🎭",title:"Parasite (Birinchi)",orig:"Memories of Murder",year:2003,rating:"8.1",dur:"132 daq",country:"Koreya",genre:"Triller",poster:"https://image.tmdb.org/t/p/w500/iGpCMJYFGOv7MktoWAnRrM3fFGp.jpg",desc:"Bong Joon-ho'ning birinchi masterpiesi. Koreya tarixidagi birinchi serial qotillik ishini tekshirilishi."},
+  {id:153,emoji:"💫",title:"The Truman Show",orig:"The Truman Show",year:1998,rating:"8.1",dur:"103 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/vuza0WqY239yBXOadKlGwJsZJFE.jpg",desc:"Butun hayoti televizion ko'rsatuv bo'lgan odam. Jim Kerrining eng jiddiy roli."},
+  {id:154,emoji:"🌟",title:"Her",orig:"Her",year:2013,rating:"8.0",dur:"126 daq",country:"AQSh",genre:"Romantika",poster:"https://image.tmdb.org/t/p/w500/sPg43VBR3mDsuTBOqfRQ7SLDWVB.jpg",desc:"Yolg'iz yozuvchi sun'iy intellektga oshiq bo'ladi. Skalett Yoxansson ovozi bilan. Spike Jonze filmi."},
+  {id:155,emoji:"🎯",title:"Once Upon a Time in Hollywood",orig:"Once Upon a Time in Hollywood",year:2019,rating:"7.6",dur:"161 daq",country:"AQSh",genre:"Drama",poster:"https://image.tmdb.org/t/p/w500/8j58iEBw9pOXFD2L0nt0ZXeHviB.jpg",desc:"1969-yil Los-Anjeles. Mashhur bo'lishga urinayotgan aktyor va uning ikkor do'sti haqida Tarantino filmi."},
+];
+
+const GENRES = ["Barchasi","Harakatli","Drama","Triller","Fantastika","Romantika","Komediya","Dahshat","Tarixiy","Animatsiya","Sarguzasht","Fantaziya","Musiqa","Harbiy","Jangli"];
+const CORRECT_EMAIL = 'uzokirxojayev@gmail.com';
+const CORRECT_PASS  = 'zousza_15';
+
+let currentLang = 'uz';
+let isDark = true;
+let activeGenre = 'Barchasi';
+
+// ===== VALIDATSIYA =====
+function isValidEmail(e) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+}
+function isValidPass(p) {
+  return p.length >= 5 && /[0-9]/.test(p) && /[_\-@!?#$%^&*]/.test(p);
+}
+
+function checkEmail() {
+  const val = document.getElementById('emailInput').value;
+  const hint = document.getElementById('emailHint');
+  const input = document.getElementById('emailInput');
+  const t = LANG[currentLang];
+  if (!val) { hint.className='field-hint'; hint.textContent=''; input.classList.remove('is-error','is-ok'); return; }
+  if (!isValidEmail(val)) {
+    hint.className='field-hint err'; hint.textContent = t.emailErr;
+    input.className='is-error';
+  } else {
+    hint.className='field-hint ok'; hint.textContent = t.emailOk;
+    input.className='is-ok';
+  }
+}
+
+function checkPass() {
+  const val = document.getElementById('passInput').value;
+  const hint = document.getElementById('passHint');
+  const input = document.getElementById('passInput');
+  const t = LANG[currentLang];
+  if (!val) { hint.className='field-hint'; hint.textContent=''; input.classList.remove('is-error','is-ok'); return; }
+  if (!isValidPass(val)) {
+    hint.className='field-hint err'; hint.textContent = t.passErr;
+    input.className='is-error';
+  } else {
+    hint.className='field-hint ok'; hint.textContent = t.passOk;
+    input.className='is-ok';
+  }
+}
+
+function setLoginLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const t = LANG[lang];
+  document.getElementById('loginTagline').textContent = t.loginTagline;
+  document.getElementById('lbl_email').textContent = t.lbl_email;
+  document.getElementById('lbl_pass').textContent = t.lbl_pass;
+  document.getElementById('loginBtn').textContent = t.loginBtn;
+  checkEmail(); checkPass();
+}
+
+function doLogin() {
+  const emailVal = document.getElementById('emailInput').value.trim();
+  const passVal  = document.getElementById('passInput').value;
+  const t = LANG[currentLang];
+  const errEl = document.getElementById('loginError');
+
+  // 1-QADAM: Email format tekshiruvi
+  if (!emailVal) {
+    showError(errEl, '❌ Email manzilni kiriting!');
+    document.getElementById('emailInput').className = 'is-error';
+    return;
+  }
+  if (!isValidEmail(emailVal)) {
+    showError(errEl, t.emailErr);
+    document.getElementById('emailInput').className = 'is-error';
+    checkEmail();
+    return;
+  }
+
+  // 2-QADAM: Parol format tekshiruvi
+  if (!passVal) {
+    showError(errEl, '❌ Parolni kiriting!');
+    document.getElementById('passInput').className = 'is-error';
+    return;
+  }
+  if (!isValidPass(passVal)) {
+    showError(errEl, t.passErr);
+    document.getElementById('passInput').className = 'is-error';
+    checkPass();
+    return;
+  }
+
+  // 3-QADAM: Aniq email va parol moslik tekshiruvi
+  if (emailVal !== CORRECT_EMAIL) {
+    showError(errEl, '❌ Bu email ro\'xatdan o\'tmagan!');
+    document.getElementById('emailInput').className = 'is-error';
+    document.getElementById('emailHint').className = 'field-hint err';
+    document.getElementById('emailHint').textContent = '❌ Bu email tizimda yo\'q';
+    return;
+  }
+  if (passVal !== CORRECT_PASS) {
+    showError(errEl, '❌ Parol noto\'g\'ri. Qayta urinib ko\'ring.');
+    document.getElementById('passInput').className = 'is-error';
+    document.getElementById('passHint').className = 'field-hint err';
+    document.getElementById('passHint').textContent = '❌ Noto\'g\'ri parol';
+    return;
+  }
+
+  // 4-QADAM: Muvaffaqiyatli kirish — faqat shu yerda!
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  applyLang(currentLang);
+  renderFilters();
+  renderSkeletons();
+  setTimeout(() => {
+    renderMovies(MOVIES);
+    setupHero();
+  }, 600);
+}
+
+function showError(el, msg) {
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.animation = 'none';
+  setTimeout(() => el.style.animation = '', 10);
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.style.display = 'none', 5000);
+}
+
+document.getElementById('emailInput').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('passInput').focus(); });
+document.getElementById('passInput').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogout() {
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  ['emailInput','passInput'].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = ''; el.className = '';
+  });
+  ['emailHint','passHint'].forEach(id => {
+    document.getElementById(id).className = 'field-hint';
+    document.getElementById(id).textContent = '';
+  });
+  document.getElementById('loginError').style.display = 'none';
+}
+
+// ===== TIL =====
+function changeLang(lang) {
+  currentLang = lang;
+  applyLang(lang);
+  renderFilters();
+}
+
+function applyLang(lang) {
+  const t = LANG[lang];
+  document.getElementById('heroBadge').textContent = t.badge;
+  document.getElementById('heroTitle').innerHTML = t.heroTitle;
+  document.getElementById('heroDesc').textContent = t.heroDesc;
+  document.getElementById('heroBtn').textContent = t.heroBtn;
+  document.getElementById('sectionTitle').textContent = t.sectionTitle;
+  document.getElementById('mWatchBtn').textContent = t.watchBtn;
+  document.getElementById('logoutBtn').textContent = t.logout;
+  document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+  document.getElementById('srLabel').textContent = t.srLabel;
+  document.getElementById('lbl_year').textContent = t.lbl_year;
+  document.getElementById('lbl_rating').textContent = t.lbl_rating;
+  document.getElementById('lbl_dur').textContent = t.lbl_dur;
+  document.getElementById('lbl_country').textContent = t.lbl_country;
+  document.getElementById('langSelect').value = lang;
+  const cnt = activeGenre === 'Barchasi' ? MOVIES.length : MOVIES.filter(m=>m.genre===activeGenre).length;
+  document.getElementById('movieCount').textContent = cnt + ' ta kino';
+}
+
+// ===== MAVZU =====
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('light', !isDark);
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ===== HERO =====
+function setupHero() {
+  const featured = MOVIES[0];
+  document.getElementById('heroBgImg').style.backgroundImage = `url('${featured.poster}')`;
+  document.getElementById('heroBtn').onclick = () => openModal(featured.id);
+}
+
+// ===== SKELETON LOADER =====
+function renderSkeletons() {
+  const grid = document.getElementById('skeletonGrid');
+  grid.innerHTML = Array(12).fill(0).map(() => `
+    <div class="skeleton-card">
+      <div class="skeleton-img"></div>
+      <div class="skeleton-info">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('skeletonGrid').style.display = 'grid';
+  document.getElementById('moviesGrid').style.display = 'none';
+}
+
+// ===== KINOLAR =====
+function makeCard(movie, idx) {
+  return `
+    <div class="movie-card" onclick="openModal(${movie.id})" style="animation-delay:${Math.min(idx*0.05, 0.5)}s">
+      <div class="card-poster-wrap">
+        <div class="card-poster-fallback">${movie.emoji}</div>
+        <img class="card-poster" 
+          src="${movie.poster}" 
+          alt="${movie.title}"
+          loading="lazy"
+          onerror="this.style.display='none'"
+          onload="this.previousElementSibling.style.display='none'">
+        <div class="card-rating">⭐ ${movie.rating}</div>
+        <div class="card-year-badge">${movie.year}</div>
+        <div class="card-overlay">
+          <button class="card-watch">▶ Ko'rish</button>
+        </div>
+      </div>
+      <div class="card-info">
+        <div class="card-title">${movie.title}</div>
+        <div class="card-meta">${movie.genre}<span class="card-dot">•</span>${movie.country}</div>
+      </div>
+    </div>`;
+}
+
+function renderMovies(list) {
+  document.getElementById('skeletonGrid').style.display = 'none';
+  const grid = document.getElementById('moviesGrid');
+  grid.style.display = 'grid';
+  if (!list.length) {
+    grid.innerHTML = `<div class="no-results" style="grid-column:1/-1"><div class="icon">🎬</div><p>${LANG[currentLang].noResults}</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map((m,i) => makeCard(m,i)).join('');
+  document.getElementById('movieCount').textContent = list.length + ' ta kino';
+}
+
+// ===== JANR FILTR =====
+function renderFilters() {
+  const t = LANG[currentLang];
+  document.getElementById('filterBar').innerHTML = GENRES.map(g => {
+    const label = g === 'Barchasi' ? t.allGenres : g;
+    return `<button class="filter-chip ${activeGenre===g?'active':''}" onclick="filterByGenre('${g}',this)">${label}</button>`;
+  }).join('');
+}
+
+function filterByGenre(genre, btn) {
+  activeGenre = genre;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchResults').style.display = 'none';
+  const filtered = genre === 'Barchasi' ? MOVIES : MOVIES.filter(m => m.genre === genre);
+  renderSkeletons();
+  setTimeout(() => renderMovies(filtered), 300);
+}
+
+// ===== QIDIRUV =====
+function doSearch() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const sr = document.getElementById('searchResults');
+  const grid = document.getElementById('searchGrid');
+  if (!q) { sr.style.display = 'none'; return; }
+  const found = MOVIES.filter(m =>
+    m.title.toLowerCase().includes(q) ||
+    m.orig.toLowerCase().includes(q) ||
+    m.genre.toLowerCase().includes(q) ||
+    m.country.toLowerCase().includes(q) ||
+    String(m.year).includes(q)
+  );
+  sr.style.display = 'block';
+  grid.innerHTML = found.length
+    ? found.map((m,i) => makeCard(m,i)).join('')
+    : `<div class="no-results"><div class="icon">🔍</div><p>${LANG[currentLang].noResults}</p></div>`;
+}
+
+// ===== MODAL =====
+function openModal(id) {
+  const m = MOVIES.find(x => x.id === id);
+  if (!m) return;
+
+  // Hero image
+  const heroImg = document.getElementById('mHeroImg');
+  const heroFb  = document.getElementById('mHeroFallback');
+  heroImg.src = m.poster;
+  heroImg.style.display = 'block';
+  heroFb.style.display = 'none';
+  heroFb.textContent = m.emoji;
+
+  document.getElementById('mTitle').textContent = m.title;
+  document.getElementById('mOrig').textContent = m.orig;
+  document.getElementById('mTags').innerHTML = [m.genre, m.country, m.year].map(tag => `<span class="modal-tag">${tag}</span>`).join('');
+  document.getElementById('mDesc').textContent = m.desc;
+  document.getElementById('mYear').textContent = m.year;
+  document.getElementById('mRating').textContent = '⭐ ' + m.rating;
+  document.getElementById('mDur').textContent = m.dur;
+  document.getElementById('mCountry').textContent = m.country;
+  document.getElementById('mWatchBtn').textContent = LANG[currentLang].watchBtn;
+
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeBg(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
